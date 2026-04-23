@@ -27,10 +27,11 @@ cd services/agent
 python3 -m venv .venv
 source .venv/bin/activate
 pip install -e ".[dev]"
-cp .env.example .env
 ```
 
-Set these in `.env`:
+**Environment:** prefer a single **`../../.env`** (or `.env.local`) at the **repo root** — see the root `.env.example`. `app/config.py` loads `../../.env`, `../../.env.local`, then optional `services/agent/.env*` (later files override). You can still `cp .env.example .env` here for agent-only overrides.
+
+Required keys (typically in root `.env`):
 
 - `AGENT_SHARED_SECRET` — any string; the Next.js app will send it as `Authorization: Bearer …`.
 - `OPENAI_API_KEY` — for both embeddings (`text-embedding-3-small`) and chat (`gpt-4.1-mini`).

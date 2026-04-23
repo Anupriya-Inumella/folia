@@ -14,7 +14,7 @@ Usage:
     python -m scripts.smoke_chat --user 00000000-0000-0000-0000-000000000001 "..."
 
 Prereqs:
-    - services/agent/.env has OPENAI_API_KEY + DATABASE_URL set
+    - repo-root or services/agent .env has OPENAI_API_KEY + DATABASE_URL set
     - At least one paper in Supabase has review_status = 'approved' and has
       paper_chunks rows with embeddings.
     - For clean audit rows, at least one row exists in users; otherwise

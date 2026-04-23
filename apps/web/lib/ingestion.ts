@@ -50,7 +50,7 @@ export async function ingestPilotPdf(filename: string): Promise<IngestionResult>
     throw new Error("The parse job did not finish in time.");
   }
 
-  const metadata = extractPaperMetadata(parsed.content);
+  const metadata = extractPaperMetadata(parsed.content, { sourceFilename: file.name });
 
   paper = await upsertPaper({
     sourceFilename: file.name,

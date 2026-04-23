@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import type { PaperRecord, ReviewStatus } from "@folia/shared";
 
 type PilotPdfFile = {
@@ -25,9 +25,18 @@ export function AdminDashboard({
   pilotFiles,
 }: AdminDashboardProps) {
   const [papers, setPapers] = useState(initialPapers);
+  const [titleDraftById, setTitleDraftById] = useState<Record<string, string>>({});
   const [selectedFile, setSelectedFile] = useState(pilotFiles[0]?.name ?? "");
   const [statusMessage, setStatusMessage] = useState<string | null>(null);
   const [isBusy, setIsBusy] = useState(false);
+
+  useEffect(() => {
+    const next: Record<string, string> = {};
+    for (const p of papers) {
+      next[p.id] = p.title ?? "";
+    }
+    setTitleDraftById(next);
+  }, [papers]);
   const ingestedPaperByFilename = new Map(papers.map((paper) => [paper.sourceFilename, paper]));
   const selectedPaperRecord = ingestedPaperByFilename.get(selectedFile);
   const pendingPilotFiles = pilotFiles.filter((file) => !ingestedPaperByFilename.has(file.name));
@@ -126,6 +135,31 @@ export function AdminDashboard({
       setStatusMessage(
         `Bulk ingest finished. Succeeded: ${completed.length}. Failed: ${failed.length}. First failed file: ${failed[0]?.filename}.`,
       );
+    } finally {
+      setIsBusy(false);
+    }
+  }
+
+  async function savePaperTitle(paperId: string) {
+    const title = titleDraftById[paperId]?.trim() ?? "";
+    setIsBusy(true);
+    setStatusMessage("Saving title…");
+    try {
+      const response = await fetch(`/api/admin/papers/${paperId}`, {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ title: title.length ? title : null }),
+      });
+      const data = (await response.json()) as { ok: boolean; error?: string; paper?: PaperRecord };
+
+      if (!response.ok || !data.ok || !data.paper) {
+        throw new Error(data.error || "Could not save title.");
+      }
+
+      setPapers((prev) => prev.map((p) => (p.id === paperId ? data.paper! : p)));
+      setStatusMessage("Title saved. Citations use this display name; re-ingest if chunk text should match.");
+    } catch (error) {
+      setStatusMessage(error instanceof Error ? error.message : "Save failed.");
     } finally {
       setIsBusy(false);
     }
@@ -274,6 +308,37 @@ export function AdminDashboard({
                       <span className="rounded-full bg-white px-3 py-1 text-zinc-700">
                         chunks: {paper.chunkCount ?? 0}
                       </span>
+                    </div>
+                  </div>
+                  <div className="mt-3 space-y-2">
+                    <label className="block text-xs font-medium uppercase tracking-wide text-zinc-500">
+                      Display title (citations)
+                    </label>
+                    <div className="flex flex-wrap items-end gap-2">
+                      <input
+                        type="text"
+                        value={titleDraftById[paper.id] ?? ""}
+                        onChange={(e) =>
+                          setTitleDraftById((prev) => ({
+                            ...prev,
+                            [paper.id]: e.target.value,
+                          }))
+                        }
+                        placeholder={paper.sourceFilename.replace(/\.pdf$/i, "")}
+                        className="min-w-[12rem] flex-1 rounded-xl border border-zinc-300 bg-white px-3 py-2 text-sm text-zinc-900 outline-none focus:border-zinc-500"
+                      />
+                      <button
+                        type="button"
+                        onClick={() => void savePaperTitle(paper.id)}
+                        disabled={
+                          isBusy ||
+                          (titleDraftById[paper.id] ?? "").trim() ===
+                            (paper.title ?? "").trim()
+                        }
+                        className="rounded-full bg-zinc-800 px-4 py-2 text-xs font-medium text-white transition hover:bg-zinc-700 disabled:cursor-not-allowed disabled:bg-zinc-400"
+                      >
+                        Save title
+                      </button>
                     </div>
                   </div>
                   <p className="mt-3 line-clamp-4 text-sm text-zinc-700">

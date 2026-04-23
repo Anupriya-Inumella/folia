@@ -37,10 +37,16 @@ python -m venv .venv && ./.venv/bin/pip install -e .
 
 ## Environment
 
-- `apps/web/.env.local` — web app secrets (see `apps/web/.env.example`)
-  - `OPENAI_API_KEY`, `DATABASE_URL`, `LLAMA_PARSE_API_KEY`, `LLAMA_INDEX_API_KEY`
-  - `AGENT_SERVICE_URL`, `AGENT_SHARED_SECRET`
-- `services/agent/.env` — agent service secrets (see `services/agent/.env.example`)
-  - `OPENAI_API_KEY`, `DATABASE_URL`, `AGENT_SHARED_SECRET`
+Use **one file at the repo root** so web and agent never drift:
+
+1. Copy `.env.example` (repo root) to `.env` or `.env.local`.
+2. Optional: `apps/web/.env.local` for LlamaParse-only keys or machine overrides.
+3. Optional: `services/agent/.env` for agent-only overrides (loads after root).
+
+Next.js loads root env first in `next.config.ts`; Pydantic loads the same files for the agent (`services/agent/app/config.py`).
+
+Shared keys: `OPENAI_API_KEY`, `DATABASE_URL`, `AGENT_SHARED_SECRET`, model names.  
+Web-only: `AGENT_SERVICE_URL`, `LLAMA_PARSE_API_KEY`, `LLAMA_INDEX_API_KEY`.  
+Agent-only: `AGENT_HOST`, `AGENT_PORT`, `LOG_LEVEL`.
 
 Do not keep live API keys or database passwords in `README.md`.

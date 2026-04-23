@@ -268,6 +268,28 @@ export async function getPaperById(paperId: string) {
   };
 }
 
+export async function updatePaperTitle(paperId: string, title: string | null) {
+  await ensureDatabaseSchema();
+  const pool = getPool();
+  const normalized = title?.trim() ? title.trim() : null;
+
+  const result = await pool.query<PaperRow>(
+    `
+      update papers
+      set title = $2, updated_at = now()
+      where id = $1
+      returning *
+    `,
+    [paperId, normalized],
+  );
+
+  if (!result.rows.length) {
+    throw new Error(`Paper not found: ${paperId}`);
+  }
+
+  return mapPaperRow(result.rows[0]);
+}
+
 export async function updatePaperReviewStatus(paperId: string, reviewStatus: ReviewStatus) {
   await ensureDatabaseSchema();
   const pool = getPool();
@@ -307,7 +329,9 @@ export async function refreshStoredPaperMetadata(paperId?: string) {
   const refreshed: PaperRecord[] = [];
 
   for (const row of result.rows) {
-    const metadata = extractPaperMetadata(row.raw_text ?? "");
+    const metadata = extractPaperMetadata(row.raw_text ?? "", {
+      sourceFilename: row.source_filename,
+    });
     const updateResult = await pool.query<PaperRow>(
       `
         update papers
