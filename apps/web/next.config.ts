@@ -5,7 +5,7 @@ import type { NextConfig } from "next";
 const configDir = path.dirname(fileURLToPath(import.meta.url));
 
 const nextConfig: NextConfig = {
-  transpilePackages: ["@folia/shared", "@folia/corpus", "@folia/rag", "@folia/insights"],
+  transpilePackages: ["@folia/shared"],
   turbopack: {
     root: path.join(configDir, "../.."),
   },

@@ -10,9 +10,6 @@
     "typecheck": "next typegen && tsc --noEmit"
   },
   "dependencies": {
-    "@folia/corpus": "*",
-    "@folia/insights": "*",
-    "@folia/rag": "*",
     "@folia/shared": "*",
     "next": "16.2.1",
     "pg": "^8.20.0",

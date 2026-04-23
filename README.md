@@ -2,38 +2,44 @@
 
 Research-rooted care for PCOS.
 
-Web-first MVP for research-grounded PCOS Q&A and evidence-backed insights from uploaded medical history.
+An agentic PCOS companion: research-grounded answers, breathwork and meditation
+that respond to how you're feeling, and memory of labs/cycles/what's helped you
+before — all driven by a single LangGraph agent with per-patient memory.
 
 ## Stack
 
-- `Next.js` in `apps/web`
-- `LlamaParse` as the default managed PDF parser
-- `LlamaIndex` as the default citation-aware RAG framework
-- `Postgres` plus vector search for corpus metadata and retrieval
+- `Next.js` (`apps/web`) — auth, chat UI, admin paper ingestion, SSE proxy
+- `FastAPI` + `LangGraph` (`services/agent`) — the agent, its tools, and per-patient memory
+- `Postgres` + `pgvector` (Supabase) — corpus, chat, memory, audit
+- `LlamaParse` + OpenAI embeddings — admin paper ingestion pipeline
 
-## Workspace Layout
+## Workspace layout
 
-- `apps/web` (`@folia/web`): product UI and route handlers
-- `packages/shared` (`@folia/shared`): shared domain types and demo seed data
-- `packages/corpus` (`@folia/corpus`): corpus ingestion strategy and 20-paper pilot workflow
-- `packages/rag` (`@folia/rag`): grounded Q&A orchestration and evaluation helpers
-- `packages/insights` (`@folia/insights`): upload-to-insight flow and safety rules
-- `docs`: product, corpus, and evaluation docs
+- `apps/web` (`@folia/web`) — product UI, auth, admin paper ingestion, `/api/chat` SSE proxy
+- `services/agent` — the Python agent service (persona, tools, memory, evals)
+- `packages/shared` (`@folia/shared`) — cross-stack types: typed blocks, chat records, beta user
+- `supabase/schema.sql` — single source of truth for the database schema
+- `docs` — product, corpus, and evaluation notes
 
 ## Commands
 
 ```bash
+# web app
 npm install
-npm run dev
+npm run dev           # next dev on :3000
+
+# agent service
+cd services/agent
+python -m venv .venv && ./.venv/bin/pip install -e .
+./.venv/bin/uvicorn app.main:app --reload --port 8001
 ```
 
 ## Environment
 
-The current implementation ships with local demo behavior so the app can run without external credentials. To wire real providers locally, create `apps/web/.env.local` from `apps/web/.env.example`:
-
-- `LLAMA_PARSE_API_KEY`
-- `LLAMA_INDEX_API_KEY`
-- `OPENAI_API_KEY`
-- `DATABASE_URL`
+- `apps/web/.env.local` — web app secrets (see `apps/web/.env.example`)
+  - `OPENAI_API_KEY`, `DATABASE_URL`, `LLAMA_PARSE_API_KEY`, `LLAMA_INDEX_API_KEY`
+  - `AGENT_SERVICE_URL`, `AGENT_SHARED_SECRET`
+- `services/agent/.env` — agent service secrets (see `services/agent/.env.example`)
+  - `OPENAI_API_KEY`, `DATABASE_URL`, `AGENT_SHARED_SECRET`
 
 Do not keep live API keys or database passwords in `README.md`.

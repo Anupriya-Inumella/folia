@@ -117,8 +117,37 @@ class MeditationBlock(BaseBlock):
     script: list[str]
 
 
+class SafetyResource(BaseModel):
+    """A crisis / urgent-care resource (hotline, text line, web link)."""
+
+    label: str
+    detail: str                       # e.g. phone number, short text, URL
+    kind: Literal["phone", "text", "url", "note"] = "note"
+
+
+class SafetyBlock(BaseBlock):
+    """Emitted at the edge when a red-flag detector fires on user input.
+
+    The agent itself NEVER produces this block — it is a short-circuit from the
+    Next.js chat proxy to ensure we surface professional resources before any
+    LLM call. If this block appears in a turn, no other content block should.
+    """
+
+    type: Literal["safety"] = "safety"
+    severity: Literal["urgent", "elevated"] = "elevated"
+    headline: str
+    body: str
+    resources: list[SafetyResource]
+
+
 Block = Annotated[
-    TextBlock | CitationsBlock | TableBlock | ChartBlock | BreathworkBlock | MeditationBlock,
+    TextBlock
+    | CitationsBlock
+    | TableBlock
+    | ChartBlock
+    | BreathworkBlock
+    | MeditationBlock
+    | SafetyBlock,
     Field(discriminator="type"),
 ]
 
@@ -144,6 +173,8 @@ __all__ = [
     "Citation",
     "CitationsBlock",
     "MeditationBlock",
+    "SafetyBlock",
+    "SafetyResource",
     "TableBlock",
     "TableColumn",
     "TextBlock",

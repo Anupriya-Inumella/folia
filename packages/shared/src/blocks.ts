@@ -91,13 +91,29 @@ export type MeditationBlock = {
   script: string[];
 };
 
+export type SafetyResource = {
+  label: string;
+  detail: string;
+  kind: "phone" | "text" | "url" | "note";
+};
+
+export type SafetyBlock = {
+  id: string;
+  type: "safety";
+  severity: "urgent" | "elevated";
+  headline: string;
+  body: string;
+  resources: SafetyResource[];
+};
+
 export type Block =
   | TextBlock
   | CitationsBlock
   | TableBlock
   | ChartBlock
   | BreathworkBlock
-  | MeditationBlock;
+  | MeditationBlock
+  | SafetyBlock;
 
 export type BlockType = Block["type"];
 

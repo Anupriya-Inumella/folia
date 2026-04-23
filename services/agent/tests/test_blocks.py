@@ -21,6 +21,8 @@ from app.agent.blocks import (
     Citation,
     CitationsBlock,
     MeditationBlock,
+    SafetyBlock,
+    SafetyResource,
     TableBlock,
     TableColumn,
     TextBlock,
@@ -115,6 +117,46 @@ def test_meditation_block_roundtrip() -> None:
     parsed = _BlockAdapter.validate_python(block.model_dump())
     assert isinstance(parsed, MeditationBlock)
     assert parsed.script[0].startswith("Place")
+
+
+def test_safety_block_roundtrip() -> None:
+    block = SafetyBlock(
+        severity="urgent",
+        headline="Please reach out to a trained person now.",
+        body="I'm a research tool — these folks are trained and available 24/7.",
+        resources=[
+            SafetyResource(label="988 Lifeline", detail="988", kind="phone"),
+            SafetyResource(label="Crisis Text Line", detail="Text HOME to 741741", kind="text"),
+        ],
+    )
+    parsed = _BlockAdapter.validate_python(block.model_dump())
+    assert isinstance(parsed, SafetyBlock)
+    assert parsed.severity == "urgent"
+    assert parsed.resources[0].kind == "phone"
+    assert parsed.resources[1].detail.startswith("Text HOME")
+
+
+def test_safety_block_defaults_to_elevated() -> None:
+    block = SafetyBlock(
+        headline="Reaching out is brave.",
+        body="Here are some folks who can help.",
+        resources=[],
+    )
+    assert block.severity == "elevated"
+    assert block.type == "safety"
+
+
+def test_safety_block_rejects_bad_severity() -> None:
+    with pytest.raises(ValidationError):
+        SafetyBlock.model_validate(
+            {
+                "type": "safety",
+                "severity": "code_red",
+                "headline": "x",
+                "body": "y",
+                "resources": [],
+            }
+        )
 
 
 def test_discriminator_rejects_unknown_type() -> None:

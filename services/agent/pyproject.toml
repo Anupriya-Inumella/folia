@@ -10,6 +10,12 @@ dependencies = [
     "pydantic-settings>=2.6",
     "httpx>=0.27",
     "sse-starlette>=2.1",
+    "langgraph>=0.2.60",
+    "langchain>=0.3",
+    "langchain-core>=0.3",
+    "langchain-openai>=0.2",
+    "openai>=1.50",
+    "psycopg[binary,pool]>=3.2",
 ]
 
 [project.optional-dependencies]
@@ -30,7 +36,10 @@ packages = ["app"]
 [tool.pytest.ini_options]
 asyncio_mode = "auto"
 testpaths = ["tests"]
-addopts = "-ra -q"
+addopts = "-ra -q -m 'not integration'"
+markers = [
+    "integration: slow tests that hit real OpenAI / Supabase (opt-in with -m integration)",
+]
 
 [tool.ruff]
 line-length = 100
@@ -38,3 +47,9 @@ target-version = "py312"
 
 [tool.ruff.lint]
 select = ["E", "F", "I", "UP", "B", "RUF"]
+
+[tool.ruff.lint.per-file-ignores]
+# Persona and tool catalogs are prose data; line-length is meaningless there.
+"app/agent/persona.py" = ["E501"]
+"app/tools/suggest_breathwork.py" = ["E501"]
+"app/tools/suggest_meditation.py" = ["E501"]

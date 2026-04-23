@@ -3,8 +3,8 @@
 from __future__ import annotations
 
 import json
-from collections.abc import AsyncIterator
-from typing import Annotated
+from collections.abc import AsyncIterator, Callable
+from typing import Annotated, Any
 
 from fastapi import Depends, FastAPI, Header, HTTPException, status
 from pydantic import BaseModel, Field
@@ -12,11 +12,14 @@ from sse_starlette.sse import EventSourceResponse
 
 from app import __version__
 from app.agent.blocks import AgentResponse, Block
-from app.agent.stub import stub_agent_turn
+from app.agent.runner import run_agent_turn
 from app.config import Settings, get_settings
 
 SettingsDep = Annotated[Settings, Depends(get_settings)]
 AuthHeader = Annotated[str | None, Header(alias="Authorization")]
+
+# Signature any agent runner (real or fake) must match.
+AgentRunner = Callable[..., AsyncIterator[Block | AgentResponse]]
 
 app = FastAPI(
     title="Folia Agent",
@@ -50,17 +53,32 @@ def _require_bearer(
         )
 
 
+def get_agent_runner() -> AgentRunner:
+    """Dependency used by the /chat handler. Tests override this."""
+    return run_agent_turn
+
+
+AgentRunnerDep = Annotated[AgentRunner, Depends(get_agent_runner)]
+
+
 @app.get("/healthz", response_model=HealthResponse)
 async def healthz() -> HealthResponse:
     return HealthResponse(status="ok", version=__version__)
 
 
-async def _stream_chat(payload: ChatRequest) -> AsyncIterator[dict]:
+async def _stream_chat(payload: ChatRequest, runner: AgentRunner) -> AsyncIterator[dict]:
     """Translate agent turn events into SSE messages."""
     blocks: list[Block] = []
     final: AgentResponse | None = None
 
-    async for event in stub_agent_turn(user_id=payload.user_id, message=payload.message):
+    kwargs: dict[str, Any] = {
+        "user_id": payload.user_id,
+        "message": payload.message,
+    }
+    if payload.chat_session_id is not None:
+        kwargs["chat_session_id"] = payload.chat_session_id
+
+    async for event in runner(**kwargs):
         if isinstance(event, AgentResponse):
             final = event
             yield {"event": "done", "data": event.model_dump_json()}
@@ -78,5 +96,5 @@ async def _stream_chat(payload: ChatRequest) -> AsyncIterator[dict]:
 
 
 @app.post("/chat", dependencies=[Depends(_require_bearer)])
-async def chat(payload: ChatRequest) -> EventSourceResponse:
-    return EventSourceResponse(_stream_chat(payload))
+async def chat(payload: ChatRequest, runner: AgentRunnerDep) -> EventSourceResponse:
+    return EventSourceResponse(_stream_chat(payload, runner))

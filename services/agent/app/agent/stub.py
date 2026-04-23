@@ -42,9 +42,14 @@ def _demo_blocks(message: str) -> list[Block]:
     return [text, citations]
 
 
-async def stub_agent_turn(*, user_id: str, message: str) -> AsyncIterator[Block | AgentResponse]:
+async def stub_agent_turn(
+    *,
+    user_id: str,
+    message: str,
+    chat_session_id: str | None = None,
+) -> AsyncIterator[Block | AgentResponse]:
     """Yield blocks one-by-one then a final AgentResponse envelope."""
-    _ = user_id  # real agent will scope memory by user_id in Chunk 4
+    _ = (user_id, chat_session_id)  # real agent uses these in runner.py
     blocks = _demo_blocks(message)
     for block in blocks:
         yield block
