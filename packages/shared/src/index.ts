@@ -1,3 +1,5 @@
+export * from "./blocks";
+
 export type StackChoice = {
   parser: string;
   rag: string;
