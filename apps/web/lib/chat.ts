@@ -1,4 +1,4 @@
-import { checkInOpener, type ChatMessageKind, type ChatMessageRecord, type ChatSessionRecord } from "@pcos/shared";
+import { checkInOpener, type ChatMessageKind, type ChatMessageRecord, type ChatSessionRecord } from "@folia/shared";
 import { ensureDatabaseSchema, getPool } from "./db";
 
 type ChatSessionRow = {

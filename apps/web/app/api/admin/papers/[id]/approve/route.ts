@@ -1,4 +1,4 @@
-import type { ReviewStatus } from "@pcos/shared";
+import type { ReviewStatus } from "@folia/shared";
 import { updatePaperReviewStatus } from "@/lib/papers";
 
 type ApproveBody = {

@@ -1,4 +1,4 @@
-import { getPilotWorkflow, getStackDecision, listPilotPapers } from "@pcos/corpus";
+import { getPilotWorkflow, getStackDecision, listPilotPapers } from "@folia/corpus";
 import { listPilotPdfFiles } from "@/lib/pilot-pdfs";
 
 export async function GET() {

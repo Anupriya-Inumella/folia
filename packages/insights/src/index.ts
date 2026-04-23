@@ -4,7 +4,7 @@ import {
   type CitationChunk,
   type InsightCard,
   type PatientMetric,
-} from "@pcos/shared";
+} from "@folia/shared";
 
 const METRIC_PATTERNS = [
   { name: "Fasting insulin", regex: /fasting insulin\s*([0-9.]+\s*[a-zA-Z/]+)/i },

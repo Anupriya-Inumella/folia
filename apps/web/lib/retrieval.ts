@@ -1,4 +1,4 @@
-import type { CitationChunk, GroundedAnswer } from "@pcos/shared";
+import type { CitationChunk, GroundedAnswer } from "@folia/shared";
 import { createEmbeddings, generateGroundedAnswer } from "./openai";
 import { retrieveApprovedChunks } from "./papers";
 

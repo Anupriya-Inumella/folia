@@ -1,4 +1,4 @@
-import { demoPapers, type CitationChunk, type GroundedAnswer } from "@pcos/shared";
+import { demoPapers, type CitationChunk, type GroundedAnswer } from "@folia/shared";
 
 const MATCH_TERMS = [
   "insulin",

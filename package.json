@@ -1,5 +1,5 @@
 {
-  "name": "pcos-app",
+  "name": "folia",
   "version": "0.1.0",
   "private": true,
   "workspaces": [
@@ -7,9 +7,9 @@
     "packages/*"
   ],
   "scripts": {
-    "dev": "npm run dev --workspace @pcos/web",
-    "build": "npm run build --workspace @pcos/web",
-    "lint": "npm run lint --workspace @pcos/web",
-    "typecheck": "npm run typecheck --workspace @pcos/web"
+    "dev": "npm run dev --workspace @folia/web",
+    "build": "npm run build --workspace @folia/web",
+    "lint": "npm run lint --workspace @folia/web",
+    "typecheck": "npm run typecheck --workspace @folia/web"
   }
 }

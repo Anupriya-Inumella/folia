@@ -13,9 +13,9 @@ const geistMono = Geist_Mono({
 });
 
 export const metadata: Metadata = {
-  title: "PCOS Evidence (Beta)",
+  title: "Folia (Beta)",
   description:
-    "A beta PCOS companion for research-backed answers, educational insights, and calming reset routines.",
+    "Folia: research-rooted care for PCOS. Evidence-backed answers and gentle in-the-moment exercises.",
 };
 
 export default function RootLayout({

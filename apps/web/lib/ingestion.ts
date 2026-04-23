@@ -1,4 +1,4 @@
-import type { PaperRecord } from "@pcos/shared";
+import type { PaperRecord } from "@folia/shared";
 import { buildPaperChunks } from "./chunking";
 import { createEmbeddings } from "./openai";
 import { extractPaperMetadata } from "./paper-metadata";

@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import type { PaperRecord, ReviewStatus } from "@pcos/shared";
+import type { PaperRecord, ReviewStatus } from "@folia/shared";
 
 type PilotPdfFile = {
   name: string;

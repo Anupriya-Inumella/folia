@@ -1,4 +1,4 @@
-import type { PaperChunkRecord } from "@pcos/shared";
+import type { PaperChunkRecord } from "@folia/shared";
 
 type ChunkInput = {
   paperId: string;

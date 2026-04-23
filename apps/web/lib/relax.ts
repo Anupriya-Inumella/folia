@@ -3,7 +3,7 @@ import {
   type RelaxActivityRecord,
   type RelaxPreferenceRecord,
   type RelaxRoutine,
-} from "@pcos/shared";
+} from "@folia/shared";
 import { ensureDatabaseSchema, getPool } from "./db";
 
 type RelaxActivityRow = {

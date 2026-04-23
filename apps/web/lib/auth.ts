@@ -1,6 +1,6 @@
 import { createHash, randomBytes, scryptSync, timingSafeEqual } from "node:crypto";
 import { cookies } from "next/headers";
-import type { BetaUser } from "@pcos/shared";
+import type { BetaUser } from "@folia/shared";
 import { ensureDatabaseSchema, getPool } from "./db";
 
 const SESSION_COOKIE = "pcos_beta_session";

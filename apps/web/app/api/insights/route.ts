@@ -1,4 +1,4 @@
-import { getDemoInsights } from "@pcos/insights";
+import { getDemoInsights } from "@folia/insights";
 import { getCurrentBetaUser, requireCurrentBetaUser } from "@/lib/auth";
 import { getUserProfile, updateProfileFromMedicalHistory } from "@/lib/profile";
 

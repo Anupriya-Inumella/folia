@@ -1,4 +1,4 @@
-import { demoPapers, managedStack, pilotStages, type CorpusPaper } from "@pcos/shared";
+import { demoPapers, managedStack, pilotStages, type CorpusPaper } from "@folia/shared";
 
 export type ProviderEnv = {
   name: string;

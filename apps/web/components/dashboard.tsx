@@ -15,7 +15,7 @@ import {
   type RelaxPreferenceRecord,
   type RelaxRoutine,
   type UserProfileRecord,
-} from "@pcos/shared";
+} from "@folia/shared";
 
 type DashboardProps = {
   initialUser: BetaUser | null;
@@ -567,7 +567,7 @@ export function Dashboard({
         <section className="rounded-3xl border border-rose-200 bg-gradient-to-br from-rose-100 via-white to-fuchsia-100 p-8 shadow-sm">
           <div className="max-w-3xl space-y-4">
             <p className="text-sm font-semibold uppercase tracking-[0.2em] text-rose-700">
-              PCOS Evidence (Beta)
+              Folia (Beta)
             </p>
             <h1 className="text-4xl font-semibold tracking-tight text-zinc-950">
               A beta PCOS companion that listens first and answers with research.
@@ -682,7 +682,7 @@ export function Dashboard({
         <div className="flex flex-col gap-6 lg:flex-row lg:items-end lg:justify-between">
           <div className="max-w-3xl space-y-4">
             <p className="text-sm font-semibold uppercase tracking-[0.2em] text-rose-700">
-              PCOS Evidence (Beta)
+              Folia (Beta)
             </p>
             <h1 className="text-4xl font-semibold tracking-tight text-zinc-950">
               Research-backed answers, calmer support, and a smarter PCOS companion.

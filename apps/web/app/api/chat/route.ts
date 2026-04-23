@@ -1,4 +1,4 @@
-import { relaxRoutines, type GroundedAnswer, type RelaxRoutine } from "@pcos/shared";
+import { relaxRoutines, type GroundedAnswer, type RelaxRoutine } from "@folia/shared";
 import { requireCurrentBetaUser } from "@/lib/auth";
 import {
   appendChatMessage,

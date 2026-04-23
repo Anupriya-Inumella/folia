@@ -1,4 +1,6 @@
-# PCOS Research App
+# Folia
+
+Research-rooted care for PCOS.
 
 Web-first MVP for research-grounded PCOS Q&A and evidence-backed insights from uploaded medical history.
 
@@ -11,11 +13,11 @@ Web-first MVP for research-grounded PCOS Q&A and evidence-backed insights from u
 
 ## Workspace Layout
 
-- `apps/web`: product UI and route handlers
-- `packages/shared`: shared domain types and demo seed data
-- `packages/corpus`: corpus ingestion strategy and 20-paper pilot workflow
-- `packages/rag`: grounded Q&A orchestration and evaluation helpers
-- `packages/insights`: upload-to-insight flow and safety rules
+- `apps/web` (`@folia/web`): product UI and route handlers
+- `packages/shared` (`@folia/shared`): shared domain types and demo seed data
+- `packages/corpus` (`@folia/corpus`): corpus ingestion strategy and 20-paper pilot workflow
+- `packages/rag` (`@folia/rag`): grounded Q&A orchestration and evaluation helpers
+- `packages/insights` (`@folia/insights`): upload-to-insight flow and safety rules
 - `docs`: product, corpus, and evaluation docs
 
 ## Commands

@@ -1,4 +1,4 @@
-import type { PaperChunkRecord, PaperRecord, ReviewStatus } from "@pcos/shared";
+import type { PaperChunkRecord, PaperRecord, ReviewStatus } from "@folia/shared";
 import { ensureDatabaseSchema, getPool, toVectorLiteral } from "./db";
 import { extractPaperMetadata } from "./paper-metadata";
 

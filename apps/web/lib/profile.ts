@@ -1,5 +1,5 @@
-import { extractMetrics, generateInsightCards } from "@pcos/insights";
-import type { InsightCard, PatientMetric, UserProfileRecord } from "@pcos/shared";
+import { extractMetrics, generateInsightCards } from "@folia/insights";
+import type { InsightCard, PatientMetric, UserProfileRecord } from "@folia/shared";
 import { ensureDatabaseSchema, getPool } from "./db";
 
 type UserProfileRow = {

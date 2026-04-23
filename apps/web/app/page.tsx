@@ -8,7 +8,7 @@ import type {
   RelaxActivityRecord,
   RelaxPreferenceRecord,
   UserProfileRecord,
-} from "@pcos/shared";
+} from "@folia/shared";
 import { Dashboard } from "@/components/dashboard";
 import { getCurrentBetaUser } from "@/lib/auth";
 import { getLatestChatSession, listChatMessages } from "@/lib/chat";

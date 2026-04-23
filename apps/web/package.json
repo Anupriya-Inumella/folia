@@ -1,5 +1,5 @@
 {
-  "name": "@pcos/web",
+  "name": "@folia/web",
   "version": "0.1.0",
   "private": true,
   "scripts": {
@@ -10,10 +10,10 @@
     "typecheck": "next typegen && tsc --noEmit"
   },
   "dependencies": {
-    "@pcos/corpus": "*",
-    "@pcos/insights": "*",
-    "@pcos/rag": "*",
-    "@pcos/shared": "*",
+    "@folia/corpus": "*",
+    "@folia/insights": "*",
+    "@folia/rag": "*",
+    "@folia/shared": "*",
     "next": "16.2.1",
     "pg": "^8.20.0",
     "react": "19.2.4",
