@@ -4,7 +4,7 @@ Contract:
     snapshot = await load_memory_snapshot(user_id)
     markdown = render_memory_markdown(snapshot)
 
-If the user isn't in `beta_users` (dev/test), or the DB is unreachable, we
+If the user isn't in `users` (dev/test), or the DB is unreachable, we
 return an empty snapshot and no memory gets injected. The agent simply behaves
 as if it has no prior context, which is the right fallback.
 """

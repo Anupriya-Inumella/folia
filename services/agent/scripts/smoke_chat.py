@@ -17,7 +17,7 @@ Prereqs:
     - services/agent/.env has OPENAI_API_KEY + DATABASE_URL set
     - At least one paper in Supabase has review_status = 'approved' and has
       paper_chunks rows with embeddings.
-    - For clean audit rows, at least one row exists in beta_users; otherwise
+    - For clean audit rows, at least one row exists in users; otherwise
       the agent still works but agent_tool_invocations.user_id lands as NULL.
 """
 
@@ -42,11 +42,11 @@ from app.db.pool import get_pool
 
 
 async def _resolve_user_id(requested: str | None) -> str:
-    """Pick a sensible beta_users.id so audit rows satisfy the FK.
+    """Pick a sensible users.id so audit rows satisfy the FK.
 
     Priority:
       1. --user flag, if passed (used as-is).
-      2. An arbitrary existing beta_users.id from the DB.
+      2. An arbitrary existing users.id from the DB.
       3. A fresh uuid4 (audit row will land with NULL user_id + raw id kept in input).
     """
     if requested:
@@ -55,14 +55,14 @@ async def _resolve_user_id(requested: str | None) -> str:
         pool = await get_pool()
         async with pool.connection() as conn:
             async with conn.cursor() as cur:
-                await cur.execute("select id::text from beta_users order by created_at limit 1")
+                await cur.execute("select id::text from users order by created_at limit 1")
                 row = await cur.fetchone()
                 if row:
                     return row[0]
     except Exception as exc:
-        print(f"(could not look up beta_users: {exc})", file=sys.stderr)
+        print(f"(could not look up users: {exc})", file=sys.stderr)
     print(
-        "(no beta_users row found; using throwaway uuid — audit will store NULL user_id)",
+        "(no users row found; using throwaway uuid — audit will store NULL user_id)",
         file=sys.stderr,
     )
     return str(uuid4())
@@ -133,7 +133,7 @@ def _parse_args(argv: list[str]) -> argparse.Namespace:
     parser.add_argument(
         "--user",
         default=None,
-        help="Optional beta_users.id to use; defaults to an existing one if available.",
+        help="Optional users.id to use; defaults to an existing one if available.",
     )
     return parser.parse_args(argv)
 

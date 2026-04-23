@@ -17,8 +17,9 @@ before — all driven by a single LangGraph agent with per-patient memory.
 
 - `apps/web` (`@folia/web`) — product UI, auth, admin paper ingestion, `/api/chat` SSE proxy
 - `services/agent` — the Python agent service (persona, tools, memory, evals)
-- `packages/shared` (`@folia/shared`) — cross-stack types: typed blocks, chat records, beta user
-- `supabase/schema.sql` — single source of truth for the database schema
+- `packages/shared` (`@folia/shared`) — cross-stack types: typed blocks, chat records, user account
+- `supabase/schema.sql` — canonical schema for new databases
+- `supabase/migrations/` — incremental SQL for existing databases (e.g. `beta_users` → `users`)
 - `docs` — product, corpus, and evaluation notes
 
 ## Commands

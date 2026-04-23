@@ -88,7 +88,7 @@ async def _resolve_user_fk(conn: Any, user_uuid: UUID | None) -> UUID | None:
     if user_uuid is None:
         return None
     async with conn.cursor() as cur:
-        await cur.execute("select 1 from beta_users where id = %s", (user_uuid,))
+        await cur.execute("select 1 from users where id = %s", (user_uuid,))
         row = await cur.fetchone()
     return user_uuid if row else None
 

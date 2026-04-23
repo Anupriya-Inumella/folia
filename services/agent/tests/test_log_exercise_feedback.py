@@ -60,7 +60,7 @@ async def test_log_happy_path_with_known_session() -> None:
     new_id = uuid4()
     pool = _Pool(
         [
-            _Cursor(fetch_rows=[(1,)]),  # beta_users
+            _Cursor(fetch_rows=[(1,)]),  # users
             _Cursor(fetch_rows=[(1,)]),  # chat_sessions
             _Cursor(fetch_rows=[(new_id,)]),  # insert returning id
         ]
@@ -99,7 +99,7 @@ async def test_log_nulls_out_unknown_session() -> None:
     new_id = uuid4()
     pool = _Pool(
         [
-            _Cursor(fetch_rows=[(1,)]),  # beta_users ok
+            _Cursor(fetch_rows=[(1,)]),  # users ok
             _Cursor(fetch_rows=[]),  # chat_sessions missing
             _Cursor(fetch_rows=[(new_id,)]),  # insert
         ]

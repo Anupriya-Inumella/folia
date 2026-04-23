@@ -43,7 +43,7 @@ create table if not exists ingestion_runs (
   created_at timestamptz not null default now()
 );
 
-create table if not exists beta_users (
+create table if not exists users (
   id uuid primary key default gen_random_uuid(),
   display_name text not null,
   email text not null unique,
@@ -53,9 +53,9 @@ create table if not exists beta_users (
   updated_at timestamptz not null default now()
 );
 
-create table if not exists beta_sessions (
+create table if not exists sessions (
   id uuid primary key default gen_random_uuid(),
-  user_id uuid not null references beta_users(id) on delete cascade,
+  user_id uuid not null references users(id) on delete cascade,
   token_hash text not null unique,
   expires_at timestamptz not null,
   created_at timestamptz not null default now()
@@ -63,7 +63,7 @@ create table if not exists beta_sessions (
 
 create table if not exists chat_sessions (
   id uuid primary key default gen_random_uuid(),
-  user_id uuid not null references beta_users(id) on delete cascade,
+  user_id uuid not null references users(id) on delete cascade,
   title text,
   created_at timestamptz not null default now(),
   updated_at timestamptz not null default now()
@@ -80,7 +80,7 @@ create table if not exists chat_messages (
 );
 
 create table if not exists user_profiles (
-  user_id uuid primary key references beta_users(id) on delete cascade,
+  user_id uuid primary key references users(id) on delete cascade,
   retention_mode text not null default 'full',
   medical_history text not null default '',
   last_check_in text,
@@ -92,7 +92,7 @@ create table if not exists user_profiles (
 );
 
 create table if not exists relax_preferences (
-  user_id uuid primary key references beta_users(id) on delete cascade,
+  user_id uuid primary key references users(id) on delete cascade,
   liked_routine_ids jsonb not null default '[]'::jsonb,
   created_at timestamptz not null default now(),
   updated_at timestamptz not null default now()
@@ -100,7 +100,7 @@ create table if not exists relax_preferences (
 
 create table if not exists relax_activity (
   id uuid primary key default gen_random_uuid(),
-  user_id uuid not null references beta_users(id) on delete cascade,
+  user_id uuid not null references users(id) on delete cascade,
   chat_session_id uuid references chat_sessions(id) on delete set null,
   routine_id text not null,
   routine_title text not null,
@@ -115,7 +115,7 @@ create table if not exists relax_activity (
 create index if not exists papers_parse_status_idx on papers(parse_status);
 create index if not exists papers_review_status_idx on papers(review_status);
 create index if not exists paper_chunks_paper_id_idx on paper_chunks(paper_id);
-create index if not exists beta_sessions_user_id_idx on beta_sessions(user_id);
+create index if not exists sessions_user_id_idx on sessions(user_id);
 create index if not exists chat_sessions_user_id_idx on chat_sessions(user_id);
 create index if not exists chat_messages_session_id_idx on chat_messages(chat_session_id);
 create index if not exists relax_activity_user_id_idx on relax_activity(user_id);
@@ -144,7 +144,7 @@ $$;
 -- tools (updatePatientFact) so every memory mutation is auditable.
 create table if not exists patient_profile_facts (
   id uuid primary key default gen_random_uuid(),
-  user_id uuid not null references beta_users(id) on delete cascade,
+  user_id uuid not null references users(id) on delete cascade,
   category text not null,           -- 'lab', 'cycle', 'medication', 'symptom', 'lifestyle', 'preference'
   key text not null,                -- e.g. 'fasting_insulin', 'cycle_length_days'
   value jsonb not null,             -- structured value (number, string, array, obj)
@@ -163,7 +163,7 @@ create index if not exists patient_profile_facts_user_current_idx
 -- Exercise / routine outcome log (feeds personalization of future suggestions).
 create table if not exists patient_exercise_log (
   id uuid primary key default gen_random_uuid(),
-  user_id uuid not null references beta_users(id) on delete cascade,
+  user_id uuid not null references users(id) on delete cascade,
   chat_session_id uuid references chat_sessions(id) on delete set null,
   kind text not null,               -- 'breathwork' | 'meditation' | 'grounding' | 'cbt_reframe'
   exercise_id text not null,
@@ -177,7 +177,7 @@ create index if not exists patient_exercise_log_user_idx on patient_exercise_log
 -- Agent working memory (Memory layer 3): a short, self-edited markdown doc per
 -- patient. Kept small (~1-2KB) and injected into every turn's system context.
 create table if not exists agent_working_memory (
-  user_id uuid primary key references beta_users(id) on delete cascade,
+  user_id uuid primary key references users(id) on delete cascade,
   markdown text not null default '',
   updated_at timestamptz not null default now()
 );
@@ -187,7 +187,7 @@ create table if not exists agent_working_memory (
 create table if not exists agent_tool_invocations (
   id uuid primary key default gen_random_uuid(),
   chat_session_id uuid references chat_sessions(id) on delete cascade,
-  user_id uuid references beta_users(id) on delete cascade,
+  user_id uuid references users(id) on delete cascade,
   tool text not null,
   input jsonb not null default '{}'::jsonb,
   output jsonb not null default '{}'::jsonb,

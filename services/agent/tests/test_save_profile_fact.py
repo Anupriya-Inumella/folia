@@ -88,7 +88,7 @@ async def test_save_supersedes_prior_and_inserts_new() -> None:
     new_id = uuid4()
     pool = _Pool(
         [
-            _Cursor(fetch_rows=[(1,)]),  # beta_users lookup
+            _Cursor(fetch_rows=[(1,)]),  # users lookup
             _Cursor(fetch_rows=[(new_id,)]),  # insert returning id
         ]
     )
@@ -121,13 +121,13 @@ async def test_save_supersedes_prior_and_inserts_new() -> None:
 async def test_save_rejects_unknown_user() -> None:
     user_id = str(uuid4())
     token = current_user_id.set(user_id)
-    pool = _Pool([_Cursor(fetch_rows=[])])  # beta_users absent
+    pool = _Pool([_Cursor(fetch_rows=[])])  # users absent
     try:
         with (
             patch("app.tools.save_profile_fact.get_pool", AsyncMock(return_value=pool)),
             patch("app.tools._audit_helper.log_tool_invocation", AsyncMock()),
         ):
-            with pytest.raises(ValueError, match="not in beta_users"):
+            with pytest.raises(ValueError, match="not in users"):
                 await save_profile_fact.ainvoke(
                     {"category": "cycle", "key": "x", "value": 1}
                 )

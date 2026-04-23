@@ -5,7 +5,7 @@ context, so size directly costs tokens. We enforce a max total of 2000 chars
 and truncate from the oldest content on overflow.
 
 Writes are scoped by user_id from contextvars. If the user is not a real
-beta_users row (dev/test), we raise a clear ValueError and the LLM sees it.
+users row (dev/test), we raise a clear ValueError and the LLM sees it.
 """
 
 from __future__ import annotations
@@ -57,12 +57,12 @@ async def _write(user_id: str, patch: str, mode: Mode) -> dict:
     async with pool.connection() as conn:
         async with conn.cursor() as cur:
             await cur.execute(
-                "select 1 from beta_users where id = %s",
+                "select 1 from users where id = %s",
                 (user_id,),
             )
             if not await cur.fetchone():
                 raise ValueError(
-                    f"user_id {user_id} is not in beta_users; "
+                    f"user_id {user_id} is not in users; "
                     "cannot persist memory."
                 )
 

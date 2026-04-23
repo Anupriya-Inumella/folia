@@ -160,39 +160,39 @@ You should see a TextBlock, at most one structured block (breathwork / meditatio
 ## Try memory (Chunk 4)
 
 Memory turns the agent from "helpful stranger" into "knows me". Use the same
-`--user <uuid>` across runs (pick a real `beta_users.id`) so the agent has a
+`--user <uuid>` across runs (pick a real `users.id`) so the agent has a
 consistent place to store things.
 
 ```bash
 # Turn 1 — share some facts; agent should silently call saveProfileFact.
-python -m scripts.smoke_chat --user <beta_user_id> \
+python -m scripts.smoke_chat --user <user_id> \
   "my cycle has been 34 days for the last 6 months and my fasting insulin came back at 18"
 
 # Turn 2 — a preference; agent should silently call updateWorkingMemory.
-python -m scripts.smoke_chat --user <beta_user_id> \
+python -m scripts.smoke_chat --user <user_id> \
   "I really prefer gentle mornings; high-intensity stuff crashes me"
 
 # Turn 3 — ask something that should leverage the first two.
-python -m scripts.smoke_chat --user <beta_user_id> \
+python -m scripts.smoke_chat --user <user_id> \
   "what's one small thing I could try this week that fits me?"
 ```
 
 You can verify writes in Supabase:
 
 ```sql
-select markdown from agent_working_memory where user_id = '<beta_user_id>';
+select markdown from agent_working_memory where user_id = '<user_id>';
 select category, key, value, unit, valid_from, valid_to
   from patient_profile_facts
- where user_id = '<beta_user_id>'
+ where user_id = '<user_id>'
  order by category, key, valid_from desc;
 select kind, exercise_id, helpful, note, created_at
   from patient_exercise_log
- where user_id = '<beta_user_id>'
+ where user_id = '<user_id>'
  order by created_at desc;
 ```
 
 Implementation notes:
-- Memory loads through a best-effort path: if the user isn't in `beta_users`
+- Memory loads through a best-effort path: if the user isn't in `users`
   or the DB is unreachable, the loader returns an empty snapshot and the
   agent just runs without memory (no crash).
 - `saveProfileFact` supersedes prior values for the same `(category, key)`

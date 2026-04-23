@@ -64,12 +64,12 @@ class _FakePool:
 
 @pytest.mark.asyncio
 async def test_audit_nulls_out_unknown_user_fk_and_preserves_raw_id() -> None:
-    """Run matches the smoke-script case: user_id isn't in beta_users."""
+    """Run matches the smoke-script case: user_id isn't in users."""
     raw_user = str(uuid4())
     token = current_user_id.set(raw_user)
     session_token = current_chat_session_id.set(None)
 
-    pool = _FakePool(select_rows=[])  # no matching row in beta_users
+    pool = _FakePool(select_rows=[])  # no matching row in users
 
     with patch("app.db.audit.get_pool", AsyncMock(return_value=pool)):
         try:
@@ -99,7 +99,7 @@ async def test_audit_preserves_known_user_fk() -> None:
     token = current_user_id.set(raw_user)
     session_token = current_chat_session_id.set(None)
 
-    # Simulate "beta_users has a matching row"
+    # Simulate "users has a matching row"
     pool = _FakePool(select_rows=[(1,)])
 
     with patch("app.db.audit.get_pool", AsyncMock(return_value=pool)):

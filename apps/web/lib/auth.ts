@@ -68,8 +68,8 @@ export async function getCurrentBetaUser() {
         u.email,
         u.retention_mode,
         u.created_at
-      from beta_sessions s
-      join beta_users u on u.id = s.user_id
+      from sessions s
+      join users u on u.id = s.user_id
       where s.token_hash = $1
         and s.expires_at > now()
       limit 1
@@ -101,7 +101,7 @@ export async function registerBetaUser(input: {
 
   const result = await pool.query<BetaUserRow>(
     `
-      insert into beta_users (display_name, email, password_hash)
+      insert into users (display_name, email, password_hash)
       values ($1, lower($2), $3)
       returning id, display_name, email, retention_mode, created_at
     `,
@@ -139,7 +139,7 @@ export async function authenticateBetaUser(input: { email: string; password: str
   >(
     `
       select id, display_name, email, retention_mode, created_at, password_hash
-      from beta_users
+      from users
       where email = lower($1)
       limit 1
     `,
@@ -162,7 +162,7 @@ export async function createBetaSession(userId: string) {
 
   await pool.query(
     `
-      insert into beta_sessions (user_id, token_hash, expires_at)
+      insert into sessions (user_id, token_hash, expires_at)
       values ($1, $2, now() + interval '30 days')
     `,
     [userId, hashSessionToken(sessionToken)],
@@ -185,7 +185,7 @@ export async function clearBetaSession() {
   const cookieStore = await cookies();
 
   if (token) {
-    await pool.query("delete from beta_sessions where token_hash = $1", [hashSessionToken(token)]);
+    await pool.query("delete from sessions where token_hash = $1", [hashSessionToken(token)]);
   }
 
   cookieStore.delete(SESSION_COOKIE);

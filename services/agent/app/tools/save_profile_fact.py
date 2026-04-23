@@ -74,12 +74,12 @@ async def _write(
     async with pool.connection() as conn:
         async with conn.cursor() as cur:
             await cur.execute(
-                "select 1 from beta_users where id = %s",
+                "select 1 from users where id = %s",
                 (user_id,),
             )
             if not await cur.fetchone():
                 raise ValueError(
-                    f"user_id {user_id} is not in beta_users; cannot save fact."
+                    f"user_id {user_id} is not in users; cannot save fact."
                 )
 
         # Supersede any currently-valid fact with the same (category, key).

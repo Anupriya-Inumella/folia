@@ -51,10 +51,10 @@ async def _write(
     pool = await get_pool()
     async with pool.connection() as conn:
         async with conn.cursor() as cur:
-            await cur.execute("select 1 from beta_users where id = %s", (user_id,))
+            await cur.execute("select 1 from users where id = %s", (user_id,))
             if not await cur.fetchone():
                 raise ValueError(
-                    f"user_id {user_id} is not in beta_users; cannot log feedback."
+                    f"user_id {user_id} is not in users; cannot log feedback."
                 )
 
         # FK-safe: null out session_uuid if it doesn't exist.

@@ -96,7 +96,7 @@ class _Pool:
 async def test_update_rejects_unknown_user() -> None:
     user_id = str(uuid4())
     token = current_user_id.set(user_id)
-    pool = _Pool([_Cursor(fetch_rows=[])])  # beta_users check returns nothing
+    pool = _Pool([_Cursor(fetch_rows=[])])  # users check returns nothing
 
     try:
         with (
@@ -107,7 +107,7 @@ async def test_update_rejects_unknown_user() -> None:
                 "app.tools._audit_helper.log_tool_invocation", AsyncMock()
             ),
         ):
-            with pytest.raises(ValueError, match="not in beta_users"):
+            with pytest.raises(ValueError, match="not in users"):
                 await update_working_memory.ainvoke({"patch": "hello", "mode": "append"})
     finally:
         current_user_id.reset(token)
@@ -119,7 +119,7 @@ async def test_update_merges_and_upserts_known_user() -> None:
     token = current_user_id.set(user_id)
     pool = _Pool(
         [
-            _Cursor(fetch_rows=[(1,)]),  # beta_users lookup
+            _Cursor(fetch_rows=[(1,)]),  # users lookup
             _Cursor(fetch_rows=[("existing notes",)]),  # current working memory
         ]
     )
